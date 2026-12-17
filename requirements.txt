@@ -1,0 +1,10 @@
+# rules engine, data generation, gate, scoring
+pytest
+datasketch
+requests
+# model evaluation and the showcase notebook (GPU)
+torch
+transformers>=4.57
+peft
+nbformat
+nbclient

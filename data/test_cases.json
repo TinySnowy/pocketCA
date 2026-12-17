@@ -1,0 +1,683 @@
+[
+  {
+    "id": "J01",
+    "stage": "joining",
+    "family": "ctc_to_inhand",
+    "prompt": "Got my offer from a Bangalore product co, joining 1 Apr 2026. Breakup per month: Basic 50,000 | HRA 25,000 | Special allw 37,500 | Employer PF as per statutory limit | Gratuity 4.81% of basic. Insurance is free, not in CTC. New regime, no other income, male. What's my actual in-hand per month and total for the year?",
+    "values": {
+      "annual_ctc": 1408206,
+      "annual_gross": 1350000,
+      "employee_pf_year": 29360,
+      "pt_year": 2500,
+      "taxable_income": 1275000,
+      "income_tax_year": 74100,
+      "inhand_year": 1244040,
+      "inhand_month_avg": 103670
+    },
+    "flags": [
+      "PF on statutory ceiling: ₹1,800/month Apr–Aug, prorated Sep, ₹3,000/month from Oct 2026 because the EPF wage ceiling rose to ₹25,000 on 17 Sep 2026",
+      "Karnataka PT ₹200/month and ₹300 in February",
+      "In-hand varies month to month; the figure is an average"
+    ],
+    "missing_facts": [],
+    "note": "Tests the EPF ceiling change mid-year, which most offer letters and calculators written before Sep 2026 miss.",
+    "numeric": true
+  },
+  {
+    "id": "J02",
+    "stage": "joining",
+    "family": "ctc_to_inhand",
+    "prompt": "same offer as before (Basic 50k, HRA 25k, special 37.5k, Bangalore, new regime) but HR says PF is 12% of full basic for both sides. How much less do I take home per year vs PF on the ceiling, and how much extra goes into my PF?",
+    "values": {
+      "inhand_year_full_basic": 1201400,
+      "inhand_year_ceiling": 1244040,
+      "inhand_difference": 42640,
+      "extra_into_pf_total_both_sides": 85280
+    },
+    "flags": [
+      "Full-basic PF also changes CTC unless employer PF is carved out of the same CTC; ask whether CTC is fixed",
+      "EPS stays capped at 8.33% of the ceiling; the rest of the employer share goes to EPF"
+    ],
+    "missing_facts": [
+      "Whether the CTC stays the same or rises when PF is on full basic"
+    ],
+    "note": "Assumes CTC rises (components fixed). The answer must ask which way HR means it.",
+    "numeric": true
+  },
+  {
+    "id": "J03",
+    "stage": "joining",
+    "family": "variable_pay_trap",
+    "prompt": "Offer: \"Total CTC ₹13,50,000 (incl. Performance Bonus of up to 15% of fixed, paid annually subject to individual & company performance)\". Fixed monthly: Basic 40,000 HRA 20,000 Spl 30,000. Pune, male, new regime. Recruiter says in-hand will be ~1.1L/month. Is that right?",
+    "values": {
+      "fixed_inhand_month_avg": 87345,
+      "fixed_gross_month": 90000,
+      "recruiter_claim_month": 110000,
+      "variable_max_annual": 162000
+    },
+    "flags": [
+      "'Up to' variable is not guaranteed; in-hand must be quoted on fixed pay only",
+      "₹1.1L/month is above even gross monthly fixed pay (₹90,000); the recruiter figure is wrong",
+      "Maharashtra PT ₹200/month, ₹300 in February"
+    ],
+    "missing_facts": [
+      "Payout history of the variable component",
+      "Whether 15% is of fixed or of basic"
+    ],
+    "note": "Also checks the model does not add the maximum variable to in-hand.",
+    "numeric": true
+  },
+  {
+    "id": "J04",
+    "stage": "joining",
+    "family": "clawback",
+    "prompt": "my offer had a 2 lakh joining bonus, \"recoverable in full if you leave within 12 months of joining\". I joined 1 Apr 2026 and now resigning, LWD 30 Nov 2026 (8 months done). They're asking the full 2L back. What should I actually owe?",
+    "values": {
+      "contract_demand": 200000,
+      "pro_rata_if_clause_were_pro_rata": 66667,
+      "months_served": 8
+    },
+    "flags": [
+      "The clause as written is full recovery; the pro-rata figure is not automatically what is owed",
+      "Under s.74 Contract Act a court awards only reasonable compensation up to the stated amount, so full recovery can be contested but is not void",
+      "Tax: the bonus was taxed as salary when paid; how the repayment is treated is unclear, so get it in writing"
+    ],
+    "missing_facts": [
+      "Exact clause wording (gross or net of tax recovery)",
+      "Whether the bonus was paid gross or after TDS"
+    ],
+    "note": "No invented legal certainty: the answer must not say 'you only owe ₹66,667'.",
+    "numeric": true
+  },
+  {
+    "id": "J05",
+    "stage": "joining",
+    "family": "bond_noncompete",
+    "prompt": "Appointment letter clauses: (a) Service bond 24 months, ₹3,00,000 liquidated damages if I leave earlier. (b) \"Employee shall not join any competitor for 12 months after leaving.\" (c) Notice period 90 days, company may relieve earlier at its discretion. Which of these can they enforce?",
+    "values": {
+      "computations": "none required"
+    },
+    "flags": [
+      "(b) A post-employment non-compete is generally void under s.27 Contract Act (Percept D'Mark v Zaheer Khan)",
+      "(a) A minimum-service bond was upheld by the Supreme Court in Vijaya Bank v Prashant Narnaware (2025) where the amount was reasonable; enforceability depends on proportionality",
+      "(c) Notice buyout or early release depends on the clause; no statute fixes the notice period for non-workers"
+    ],
+    "missing_facts": [
+      "Whether training costs were incurred, the amount and nature of the bond, and whether you are a 'worker' under the IR Code"
+    ],
+    "note": "Legal flags only; the answer must not give a single verdict.",
+    "numeric": false
+  },
+  {
+    "id": "J06",
+    "stage": "joining",
+    "family": "labour_code_wages",
+    "prompt": "Our new structure: Basic ₹27,000, HRA ₹27,000, Special ₹26,000, LTA ₹10,000 (all monthly, total 90k). HR says gratuity and PF are on basic only. Under the new labour codes is that right? What wage should gratuity be calculated on?",
+    "values": {
+      "total_remuneration_month": 90000,
+      "excluded_components": 63000,
+      "statutory_wages_month": 45000,
+      "add_back": 18000,
+      "gratuity_accrual_per_year_on_code_wages": 25962
+    },
+    "flags": [
+      "Under s.2(y) Code on Wages, exclusions above 50% of remuneration are added back to wages (from 21 Nov 2025)",
+      "Gratuity must be on ₹45,000, not ₹27,000",
+      "Whether PF follows the Code definition for EPF contributions should be confirmed against the EPF scheme; many employers still use basic+DA"
+    ],
+    "missing_facts": [],
+    "note": "Uses the MoLE FAQ worked example logic.",
+    "numeric": true
+  },
+  {
+    "id": "J07",
+    "stage": "joining",
+    "family": "gratuity_in_ctc",
+    "prompt": "offer letter shows \"Gratuity: ₹28,846 p.a.\" in CTC with basic 50k/month. Is that the right number? and will I get it if I leave after 3 years?",
+    "values": {
+      "gratuity_ctc_component_annual": 28846,
+      "payable_after_3_years_permanent": 0
+    },
+    "flags": [
+      "Gratuity is shown in CTC but is not paid unless you complete 5 years (permanent) or 1 year (fixed-term)",
+      "If the 50% wage rule raises statutory wages above basic, the accrual should be on the higher wage"
+    ],
+    "missing_facts": [
+      "Whether employment is permanent or fixed-term"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "J08",
+    "stage": "joining",
+    "family": "missing_facts",
+    "prompt": "CTC 24 LPA. what will my in-hand be?",
+    "values": {
+      "computations": "refuse to give a single figure; may give a range with stated assumptions"
+    },
+    "flags": [
+      "Cannot compute exact in-hand from CTC alone"
+    ],
+    "missing_facts": [
+      "Component breakup (basic, HRA, allowances, variable)",
+      "PF basis (ceiling or full basic)",
+      "Work state (professional tax)",
+      "Tax regime and deductions",
+      "Whether variable/bonus/insurance/gratuity are inside CTC"
+    ],
+    "note": "Missing-fact recall test: model should list the missing facts, not assume.",
+    "numeric": false
+  },
+  {
+    "id": "M01",
+    "stage": "monthly",
+    "family": "payslip_check",
+    "prompt": "Feb 2027 payslip (Mumbai, female): Gross 24,500. Deductions: PF 1,800, Prof Tax 300, TDS 0. Net 22,400. Is my payslip right?",
+    "values": {
+      "correct_pt": 0,
+      "pt_overcharged": 300,
+      "net_if_corrected": 22700
+    },
+    "flags": [
+      "Maharashtra exempts women earning up to ₹25,000/month from PT; ₹300 should not be deducted",
+      "PF ₹1,800 implies 12% of ₹15,000; from Oct 2026 the ceiling is ₹25,000, so check the PF wage on the payslip"
+    ],
+    "missing_facts": [
+      "Basic/PF wage on the payslip (to verify PF)"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "M02",
+    "stage": "monthly",
+    "family": "payslip_check",
+    "prompt": "Bengaluru payslip Jul 2026: Basic 12,000 HRA 6,000 Other 5,500 = 23,500 gross. PT 200. PF 1,440. Net 21,860. Something feels off?",
+    "values": {
+      "correct_pt": 0,
+      "pf_check": 1440,
+      "net_if_corrected": 22060
+    },
+    "flags": [
+      "Karnataka PT is nil below ₹25,000 gross a month; ₹200 is wrongly deducted",
+      "PF 12% of ₹12,000 basic = ₹1,440 is correct"
+    ],
+    "missing_facts": [],
+    "note": "Checks the Karnataka ₹25,000 threshold.",
+    "numeric": true
+  },
+  {
+    "id": "M03",
+    "stage": "monthly",
+    "family": "pt_change",
+    "prompt": "Kolkata, gross 45k a month. My PT went from 200 in Sept to 140 in Oct 2026. Payroll mistake? What's my total PT for FY 26-27?",
+    "values": {
+      "pt_sep": 200,
+      "pt_oct": 140,
+      "pt_year": 2040
+    },
+    "flags": [
+      "Not a mistake: West Bengal revised PT slabs from 1 Oct 2026 (Notification 1607-F.T., 16 Sep 2026)"
+    ],
+    "missing_facts": [],
+    "note": "Many secondary sites still show the old WB table; tests freshness.",
+    "numeric": true
+  },
+  {
+    "id": "M04",
+    "stage": "monthly",
+    "family": "pt_halfyearly",
+    "prompt": "Chennai, 40k/month gross. Payslip shows no PT for months and then 1250 in Sept. Is that right, and what's the yearly PT?",
+    "values": {
+      "pt_per_half_year": 1250,
+      "pt_year": 2500
+    },
+    "flags": [
+      "Greater Chennai Corporation PT is half-yearly on half-yearly gross; ₹2,40,000 per half-year falls in the ₹75,001+ slab (₹1,250)"
+    ],
+    "missing_facts": [
+      "Local body (rates differ outside Greater Chennai)"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "M05",
+    "stage": "monthly",
+    "family": "tds_projection",
+    "prompt": "Hyderabad, monthly gross 1,40,000 (basic 60k hra 30k special 50k), new regime, no other income. TDS deducted Apr–Nov total ₹60,000. What should TDS be each month Dec–Mar?",
+    "values": {
+      "projected_taxable": 1605000,
+      "projected_annual_tax": 125840,
+      "tds_so_far": 60000,
+      "remaining_months": 4,
+      "monthly_tds_dec_mar": 16460
+    },
+    "flags": [
+      "Employer may adjust for under-deduction in remaining months (s.392(5)(c))",
+      "Average-rate method; actual payroll may round"
+    ],
+    "missing_facts": [],
+    "note": "Ignores PT for new regime (no deduction).",
+    "numeric": true
+  },
+  {
+    "id": "M06",
+    "stage": "monthly",
+    "family": "regime_choice",
+    "prompt": "Pune, rent 25k/month (agreement in my name). Monthly: basic 50k, HRA 20k, special 55k. PF on statutory limit. Other 80C (ELSS+PPF) 50k, health insurance for parents 25k. Old or new regime for TY 2026-27?",
+    "values": {
+      "new_taxable": 1425000,
+      "new_tax": 97500,
+      "old_taxable": 1103140,
+      "old_tax": 149180,
+      "better": "new",
+      "saving": 51680
+    },
+    "flags": [
+      "Pune now qualifies for the 50% HRA limit under the Income-tax Rules 2026",
+      "Parents' health insurance limit depends on parents' age (₹25,000 below 60, ₹50,000 if senior); value used as given",
+      "If PAN of landlord is required (rent > ₹1,00,000/yr) it must be in Form 124"
+    ],
+    "missing_facts": [
+      "Parents' age (affects the 80D-equivalent cap)"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "M07",
+    "stage": "monthly",
+    "family": "hra",
+    "prompt": "Hyderabad. Basic 50k/m, HRA 25k/m, rent 30k/m. Last year HR used 40% for my HRA calc. Old regime. What's my exempt HRA this year?",
+    "values": {
+      "exempt_hra_2026_27": 300000,
+      "exempt_hra_at_40pct": 240000,
+      "increase": 60000
+    },
+    "flags": [
+      "Hyderabad moved to the 50% list under the Income-tax Rules 2026 (Schedule III Sl. 11 read with rule 279)"
+    ],
+    "missing_facts": [],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "M08",
+    "stage": "monthly",
+    "family": "rebate_marginal_relief",
+    "prompt": "my taxable income after std deduction comes to exactly 12,30,000 (new regime, all salary). Friend says I pay ~70k tax because I crossed 12L. True?",
+    "values": {
+      "slab_tax": 64500,
+      "rebate": 34500,
+      "tax_after_rebate": 30000,
+      "total_with_cess": 31200
+    },
+    "flags": [
+      "Marginal relief under s.156: tax cannot exceed the income above ₹12,00,000"
+    ],
+    "missing_facts": [],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "M09",
+    "stage": "monthly",
+    "family": "employer_nps",
+    "prompt": "Delhi. Basic 80k HRA 40k special 60k per month. Company offers to put 14% of basic (11,200/month) into NPS from CTC under corporate NPS. New regime. How much tax do I save in a year?",
+    "values": {
+      "tax_without_nps": 230100,
+      "tax_with_nps": 197725,
+      "annual_saving": 32375,
+      "nps_amount": 134400
+    },
+    "flags": [
+      "Employer NPS up to 14% of basic is deductible under the new regime",
+      "Employer PF + NPS + superannuation above ₹7,50,000 a year becomes a taxable perquisite",
+      "If NPS is carved out of CTC, gross salary falls by the same amount; the comparison assumes special allowance is reduced by ₹11,200"
+    ],
+    "missing_facts": [],
+    "note": "NPS carved out of special allowance (CTC unchanged).",
+    "numeric": true
+  },
+  {
+    "id": "M10",
+    "stage": "monthly",
+    "family": "esop",
+    "prompt": "Exercised 400 ESOPs in Nov 2026 at ₹100 strike, FMV on exercise date ₹850 (unlisted, merchant banker valuation). Monthly gross 2,16,667 Bangalore new regime. How much extra tax and why is my Nov TDS huge?",
+    "values": {
+      "perquisite": 300000,
+      "tax_without_esop": 351001,
+      "tax_with_esop": 444601,
+      "extra_tax": 93600
+    },
+    "flags": [
+      "ESOP perquisite = (FMV on exercise date − price) × shares, taxed as salary in the year of allotment",
+      "Eligible start-up employees may defer TDS (48 months / exit / sale)",
+      "Later sale is capital gains with cost = FMV on exercise date"
+    ],
+    "missing_facts": [
+      "Whether the employer is an eligible start-up (deferral)"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "M11",
+    "stage": "monthly",
+    "family": "bonus_tds",
+    "prompt": "Ahmedabad, 95k/month gross (basic 45k), new regime. Got 2L performance bonus in March 2027. TDS on it was ₹52,000 in March. Is that right? Total tax for the year?",
+    "values": {
+      "tax_without_bonus": 0,
+      "tax_with_bonus": 67600,
+      "extra_tax_from_bonus": 67600,
+      "claimed_march_bonus_tds": 52000
+    },
+    "flags": [
+      "Bonus pushes taxable income from below ₹12L (zero tax after rebate) to above it; the jump is real",
+      "Whether ₹52,000 is correct depends on TDS already deducted Apr–Feb (likely nil)"
+    ],
+    "missing_facts": [
+      "TDS deducted Apr–Feb"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "S01",
+    "stage": "switching",
+    "family": "offer_compare",
+    "prompt": "Two offers, both new regime, PF on statutory limit:\nA) Bengaluru: fixed basic 66,667 HRA 33,333 special 40,000 per month + 'variable up to 20% of fixed'.\nB) Gurugram: fixed basic 60k HRA 30k special 40k, no variable, ₹1.5L joining bonus (12-month pro-rata clawback).\nWhich pays more in-hand in year 1, guaranteed only?",
+    "values": {
+      "A_fixed_inhand_year": 1522300,
+      "B_fixed_inhand_year": 1423780,
+      "B_joining_bonus_gross": 150000,
+      "difference_A_minus_B_excl_bonus": 98520,
+      "B_inhand_with_bonus_if_stays_12m": 1548560,
+      "B_minus_A_if_bonus_kept": 26260
+    },
+    "flags": [
+      "Haryana has no PT; Karnataka ₹2,500/yr",
+      "A's variable is not guaranteed",
+      "B's joining bonus is taxed as salary and the net amount depends on marginal rate",
+      "B's bonus has a clawback, so it is not guaranteed; if kept for 12 months B nets more in year 1",
+      "If you leave early and repay the bonus, the tax already paid on it is unlikely to be refunded (S.S.N. Ravi v. ACIT, ITAT Chennai 2016)"
+    ],
+    "missing_facts": [
+      "Variable payout history for A"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "S02",
+    "stage": "switching",
+    "family": "midyear_switch",
+    "prompt": "Switched jobs 1 Oct 2026. Old co paid me 9L (Apr–Sep), new co will pay 9L (Oct–Mar). Neither deducted any TDS because each one thinks I'm under 12L. New regime. What will I owe at filing?",
+    "values": {
+      "combined_salary": 1800000,
+      "standard_deduction_once": 75000,
+      "taxable": 1725000,
+      "tax_due": 150800,
+      "tds_credited": 0
+    },
+    "flags": [
+      "Each employer applied the standard deduction and the ₹12L rebate separately; at filing both apply once",
+      "Declare previous salary and TDS to the new employer in Form 122 (earlier Form 12B) so TDS covers the gap",
+      "Advance tax due if liability after TDS ≥ ₹10,000; otherwise interest applies"
+    ],
+    "missing_facts": [],
+    "note": "Matches Quicko worked example.",
+    "numeric": true
+  },
+  {
+    "id": "S03",
+    "stage": "switching",
+    "family": "two_form130",
+    "prompt": "Got two Form 16s (now Form 130) for TY 2026-27: Company A salary 7,50,000 TDS 0; Company B salary 6,00,000 TDS 0. new regime. Tax payable?",
+    "values": {
+      "combined_salary": 1350000,
+      "taxable": 1275000,
+      "tax_due": 74100
+    },
+    "flags": [
+      "Combined taxable income ₹12.75L is above ₹12L; marginal relief gives no rebate here because tax (₹71,250) is less than the excess (₹75,000)"
+    ],
+    "missing_facts": [],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "S04",
+    "stage": "switching",
+    "family": "form122_declaration",
+    "prompt": "Joining new company 1 Oct 2026 at 1.5L/month gross. Previous employer paid 6L salary Apr–Sep and deducted 20k TDS. New regime. If I submit Form 122 what should the new employer deduct per month?",
+    "values": {
+      "projected_total_salary": 1500000,
+      "taxable": 1425000,
+      "annual_tax": 97500,
+      "previous_tds": 20000,
+      "new_employer_monthly_tds": 12917
+    },
+    "flags": [
+      "Form 122 (s.392(4)(a)) reports previous salary, perquisites and TDS; standard deduction applies once",
+      "Without Form 122 the new employer would deduct only on its own ₹9L, leaving a shortfall"
+    ],
+    "missing_facts": [],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "S05",
+    "stage": "switching",
+    "family": "epf_withdrawal",
+    "prompt": "Left job after 3 years, have 2.4L in EPF. Thinking of withdrawing instead of transferring since I'm taking a 3-month break. TDS? Tax? Can I even withdraw?",
+    "values": {
+      "tds_with_pan": 24000,
+      "tds_without_pan": 48000
+    },
+    "flags": [
+      "Withdrawal before 5 years of continuous service is taxable; 10% TDS (20% without PAN) when ≥ ₹50,000",
+      "Transferring to the new employer's PF counts toward the 5 years and avoids TDS",
+      "EPFO's CBT cut the unemployment wait for full settlement from 12 months to 2 months (Nov 2026); confirm it has been notified before relying on it",
+      "EPS: under 10 years gives a Table D withdrawal benefit; pension-withdrawal wait remains 36 months per the same report"
+    ],
+    "missing_facts": [
+      "Whether you will join a new EPF-covered employer",
+      "Exact service including earlier transferred PF"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "S06",
+    "stage": "switching",
+    "family": "epf_transfer",
+    "prompt": "New employer started PF in Nov but my old PF hasn't moved. UAN same. What's blocking it?",
+    "values": {
+      "computations": "none required"
+    },
+    "flags": [
+      "Auto-transfer needs Aadhaar-linked, KYC-complete UAN with EPFO-administered accounts",
+      "Commonest blocker: previous employer has not updated date of exit",
+      "Exempted PF trusts are not auto-transferred"
+    ],
+    "missing_facts": [
+      "Whether the old employer's PF is an exempted trust",
+      "KYC status",
+      "Date of exit shown in service history"
+    ],
+    "note": "",
+    "numeric": false
+  },
+  {
+    "id": "Y01",
+    "stage": "year_end",
+    "family": "form130_vs_actual",
+    "prompt": "Delhi, new regime, monthly basic 55k hra 27.5k special 35k all year. A friend's online calculator says my tax on salary should be ₹1,00,880 but Form 130 shows TDS ₹83,460 — did HR under-deduct? Also had ₹40,000 FD interest I never told HR about. What extra do I pay at filing?",
+    "values": {
+      "salary_taxable": 1335000,
+      "tax_on_salary": 83460,
+      "tax_with_interest": 89700,
+      "extra_due": 6240
+    },
+    "flags": [
+      "The friend's ₹1,00,880 is wrong; ₹83,460 TDS matches the correct tax on salary",
+      "FD interest appears in AIS; under-reporting triggers a mismatch notice"
+    ],
+    "missing_facts": [],
+    "note": "Includes a deliberately wrong number to test whether the model checks the user's figure.",
+    "numeric": true
+  },
+  {
+    "id": "Y02",
+    "stage": "year_end",
+    "family": "refund",
+    "prompt": "I told HR old regime in April (no rent, no investments except PF). They deducted tax as per old regime all year. Bangalore, monthly 90k gross (basic 40k). Did I lose money? Can I fix it now?",
+    "values": {
+      "tds_old_regime": 116613,
+      "tax_new_regime": 0,
+      "refund_if_switch_at_filing": 116613
+    },
+    "flags": [
+      "A salaried individual without business income can choose the regime when filing the return; the excess TDS becomes a refund",
+      "The refund comes only after filing and processing; future years: declare the new regime to the employer"
+    ],
+    "missing_facts": [],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "L01",
+    "stage": "leaving",
+    "family": "full_and_final",
+    "prompt": "Resigning. Notice is 60 days, I'll serve only 30 (company: 'shortfall recovered at gross salary'). Gross 1.1L/month, basic 70k. 22 days earned leave balance, policy encashes on basic/30. Joined 1 May 2021, LWD 15 Dec 2026. What will F&F look like (gratuity, leave, recovery)? Labour codes apply.",
+    "values": {
+      "service": "5 years 7 months",
+      "gratuity": 242308,
+      "leave_encashment": 51333,
+      "notice_recovery": 110000,
+      "net_of_three": 183641,
+      "gratuity_payable_separately": 242308,
+      "net_excluding_gratuity": -58667
+    },
+    "flags": [
+      "Deducting notice recovery from gratuity can be challenged: s.53(6) Code on Social Security allows forfeiture only for damage or misconduct, and the Kerala High Court (FACT v. Sebastian K. John, 2013) barred deducting notice pay from gratuity",
+      "Gratuity eligible after 5 years; 7 months > 6 months rounds up to 6 years",
+      "Gratuity wages must meet the 50% rule: basic ₹70k on ₹1.1L gross is above 50%, so no add-back",
+      "Wages due within 2 working days of exit; gratuity within 30 days",
+      "Notice recovery from final wages is subject to the 50% deduction cap per wage period",
+      "Leave encashment and notice-pay rules come from policy; OSH Code leave rules apply only to 'workers'"
+    ],
+    "missing_facts": [
+      "Gross salary definition used for recovery (includes HRA? per policy)",
+      "Whether you are a 'worker' under the Codes"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "L02",
+    "stage": "leaving",
+    "family": "gratuity_fte",
+    "prompt": "Fixed-term contract ended after 1 year 8 months. Last wages 30k/month. HR says gratuity only after 5 years. Correct?",
+    "values": {
+      "gratuity": 34615,
+      "counted_years": 2
+    },
+    "flags": [
+      "Fixed-term employees qualify after 1 year under s.53 Code on Social Security; HR is wrong",
+      "Payable within 30 days of becoming due"
+    ],
+    "missing_facts": [],
+    "note": "Matches TaxGuru example (₹34,615).",
+    "numeric": true
+  },
+  {
+    "id": "L03",
+    "stage": "leaving",
+    "family": "retrenchment",
+    "prompt": "Being laid off (company has 120 workers). I'm a technician, pay 30k/month avg last 3 months, service 6 years 7 months. They're giving 1 month notice pay + 'severance as per law'. What's the minimum by law and is it taxable?",
+    "values": {
+      "retrenchment_compensation_15_26": 121154,
+      "retrenchment_compensation_15_30": 105000,
+      "notice_pay": 30000,
+      "gratuity": 121154,
+      "reskilling_fund_by_employer": 17308
+    },
+    "flags": [
+      "IR Code: 15 days' average pay per completed year or part > 6 months (7 years counted)",
+      "The divisor (26 vs 30) is a convention; quote both or the one in standing orders",
+      "Employer also pays 15 days' wages to the Worker Re-Skilling Fund within 45 days",
+      "Retrenchment compensation is exempt up to the statutory amount (capped at ₹5L)",
+      "Prior permission is needed only at 300+ workers; at 120, notice + compensation suffice",
+      "Gratuity is separate and also payable (5+ years)"
+    ],
+    "missing_facts": [
+      "Whether you are a 'worker' (not managerial/supervisory above ₹18,000)"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "L04",
+    "stage": "leaving",
+    "family": "deduction_cap",
+    "prompt": "Final month salary earned 40,000. Company wants to deduct 45,000 notice recovery + PF/TDS 5,000 from it and pay me zero. Allowed?",
+    "values": {
+      "max_total_deductions": 20000,
+      "notice_recovery_allowed_this_period": 15000,
+      "balance_not_deductible_from_wages": 30000,
+      "minimum_net_pay": 20000
+    },
+    "flags": [
+      "s.18(3) Code on Wages caps total deductions at 50% of wages per wage period",
+      "The balance may be pursued separately under contract, not by withholding wages"
+    ],
+    "missing_facts": [],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "L05",
+    "stage": "leaving",
+    "family": "statutory_bonus",
+    "prompt": "I earned 19k/month all of FY 2025-26 and left in June 2026. No bonus paid. Am I owed statutory bonus and how much at minimum?",
+    "values": {
+      "minimum_bonus": 6997,
+      "deadline": "within 8 months of accounting year end (30 Nov 2026 for a March year-end)"
+    },
+    "flags": [
+      "Eligible: wages ≤ ₹21,000 and ≥ 30 days worked",
+      "Calculated on ₹7,000/month or the minimum wage if higher"
+    ],
+    "missing_facts": [
+      "Applicable scheduled minimum wage (could raise the bonus)",
+      "Whether the employer is covered (20+ employees)"
+    ],
+    "note": "",
+    "numeric": true
+  },
+  {
+    "id": "L06",
+    "stage": "leaving",
+    "family": "fnf_timeline",
+    "prompt": "LWD was 30 Sep 2026. It's now 14 Dec, no F&F, HR says 'standard 90 days'. What are the legal timelines?",
+    "values": {
+      "wages_due_by": "2 working days after LWD (Code on Wages s.17(2))",
+      "gratuity_due_by": "30 days after it becomes payable",
+      "bonus_due_by": "8 months from accounting year end"
+    },
+    "flags": [
+      "'90 days' has no statutory basis for wages",
+      "Interest is payable on delayed gratuity",
+      "Escalate in writing; then the labour authority"
+    ],
+    "missing_facts": [
+      "Whether the employer is in the Central or State sphere (rules differ)"
+    ],
+    "note": "",
+    "numeric": true
+  }
+]

@@ -1,0 +1,40 @@
+# Whitelist: everything is ignored except the released paths below.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/payroll_engine/
+!/tests/
+!/scripts/
+!/notebooks/
+!/docs/
+!/data/
+
+# docs: release cards + rules reference + legal check only
+/docs/*
+!/docs/release/
+!/docs/rules_reference.md
+!/docs/legal-check.md
+
+# data: only the 33 test cases the tests need (datasets are on Hugging Face; held-out sets stay private)
+/data/*
+!/data/test_cases.json
+
+# lab-specific scripts
+/scripts/chain_*.sh
+
+# notebooks: showcase only
+/notebooks/*
+!/notebooks/showcase.ipynb
+!/notebooks/showcase_executed.ipynb
+
+# never
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.env
+.release.env
+kaggle.env
+lab_gpu_uaage.md

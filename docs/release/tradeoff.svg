@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" font-family="Inter,Helvetica,Arial,sans-serif">
+<style>.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.ring{stroke:#fcfcfb}.s1{stroke:#2a78d6;fill:#2a78d6}.s2{stroke:#eb6834;fill:#eb6834}.l1{stroke:#2a78d6;fill:none}.l2{stroke:#eb6834;fill:none}@media (prefers-color-scheme:dark){.bg{fill:#1a1a19}.t1{fill:#fff}.t2{fill:#c3c2b7}.grid{stroke:#33332f}.ring{stroke:#1a1a19}.s1{stroke:#3987e5;fill:#3987e5}.s2{stroke:#d95926;fill:#d95926}.l1{stroke:#3987e5;fill:none}.l2{stroke:#d95926;fill:none}}</style>
+<rect class="bg" width="680" height="400"/>
+<text class="t1" x="64" y="24" font-size="16" font-weight="600">General rows trade task win rate for general ability</text>
+<text class="t2" x="64" y="43" font-size="12">Win rate vs base Qwen3.5-4B, by share of plain-prose general rows in training</text>
+<line class="grid" x1="64" x2="530" y1="340.0" y2="340.0" stroke-width="1"/>
+<text class="t2" x="56" y="344.0" font-size="11" text-anchor="end">0%</text>
+<line class="grid" x1="64" x2="530" y1="269.0" y2="269.0" stroke-width="1"/>
+<text class="t2" x="56" y="273.0" font-size="11" text-anchor="end">25%</text>
+<line class="grid" x1="64" x2="530" y1="198.0" y2="198.0" stroke-width="1"/>
+<text class="t2" x="56" y="202.0" font-size="11" text-anchor="end">50%</text>
+<line class="grid" x1="64" x2="530" y1="127.0" y2="127.0" stroke-width="1"/>
+<text class="t2" x="56" y="131.0" font-size="11" text-anchor="end">75%</text>
+<line class="grid" x1="64" x2="530" y1="56.0" y2="56.0" stroke-width="1"/>
+<text class="t2" x="56" y="60.0" font-size="11" text-anchor="end">100%</text>
+<text class="t2" x="64.0" y="360" font-size="11" text-anchor="middle">0% (pocketCA-4B)</text>
+<text class="t2" x="312.5" y="360" font-size="11" text-anchor="middle">8% (balanced)</text>
+<text class="t2" x="530.0" y="360" font-size="11" text-anchor="middle">15%</text>
+<text class="t2" x="297.0" y="386" font-size="12" text-anchor="middle">General rows in training data</text>
+<polyline class="l1" points="64.0,75.0 312.5,96.0 530.0,104.0" fill="none" stroke-width="2"/>
+<circle class="s1" cx="64.0" cy="75.0" r="5" stroke-width="2"/>
+<text class="t1" x="64.0" y="95.0" font-size="12" text-anchor="middle">93.3%</text>
+<circle class="s1" cx="312.5" cy="96.0" r="5" stroke-width="2"/>
+<text class="t1" x="312.5" y="116.0" font-size="12" text-anchor="middle">85.9%</text>
+<circle class="s1" fill-opacity="0"  cx="530.0" cy="104.0" r="5" stroke-width="2"/>
+<text class="t1" x="530.0" y="124.0" font-size="12" text-anchor="middle">83.1%*</text>
+<polyline class="l2" points="64.0,317.3 312.5,273.3" fill="none" stroke-width="2"/>
+<circle class="s2" cx="64.0" cy="317.3" r="5"/>
+<text class="t1" x="64.0" y="305.3" font-size="12" text-anchor="middle">8.0%</text>
+<circle class="s2" cx="312.5" cy="273.3" r="5"/>
+<text class="t1" x="312.5" y="261.3" font-size="12" text-anchor="middle">23.5%</text>
+<text class="t2" x="530.0" y="330.0" font-size="11" text-anchor="middle">not measured</text>
+<line class="s1" x1="548" x2="566" y1="90.1" y2="90.1" stroke-width="2"/><text class="t1" x="572" y="94.1" font-size="12">Task win rate</text>
+<text class="t2" x="572" y="109.1" font-size="10">AutoScientist, Gemini</text>
+<line class="s2" x1="548" x2="566" y1="294.6" y2="294.6" stroke-width="2"/><text class="t1" x="572" y="298.6" font-size="12">Domain win rate</text>
+<text class="t2" x="572" y="313.6" font-size="10">self-measured, Gemini</text>
+<text class="t2" x="548" y="183.8" font-size="10">* iteration 1 of 3;</text><text class="t2" x="548" y="196.8" font-size="10">run unfinished at</text><text class="t2" x="548" y="209.8" font-size="10">the deadline</text>
+</svg>
