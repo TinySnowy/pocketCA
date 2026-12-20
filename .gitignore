@@ -16,6 +16,10 @@
 !/docs/release/
 !/docs/rules_reference.md
 !/docs/legal-check.md
+# release: raw Visualize export (charts used are copied into charts/) and the submission-form draft stay local
+/docs/release/visualize/
+/docs/release/SUBMISSION.md
+
 
 # data: only the 33 test cases the tests need (datasets are on Hugging Face; held-out sets stay private)
 /data/*
@@ -29,6 +33,10 @@
 !/notebooks/showcase.ipynb
 !/notebooks/showcase_executed.ipynb
 
+# media: the demo video goes to YouTube / Hugging Face, not git
+*.mp4
+*.mov
+
 # never
 __pycache__/
 *.pyc
@@ -37,4 +45,9 @@ __pycache__/
 *.env
 .release.env
 kaggle.env
+kaggle.json
+*.pem
+*.key
+ssh_config
+.DS_Store
 lab_gpu_uaage.md

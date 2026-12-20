@@ -230,7 +230,7 @@ def gratuity_missing_type(rng: random.Random) -> Row:
                      ["Do I get gratuity? How much?", "gratuity milegi kya?", "HR says no gratuity before 5 years. True?"], "casual")
     t = Trace(a)
     t.add("Case 1, fixed-term:")
-    assert t.service(y, m, min_years=1, rule="fixed-term, Rule 33", fixed_term=True) == ft["counted_years"]
+    assert t.service(y, m, min_years=1, rule="fixed-term, Rule 33 of the 2026 Central Rules", fixed_term=True) == ft["counted_years"]
     t.gratuity(wages, ft["counted_years"], ft["amount"], "Fixed-term gratuity")
     t.add("Case 2, permanent:")
     assert t.service(y, m, min_years=5, rule="permanent, s.53(1)") == 0

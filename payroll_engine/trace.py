@@ -44,19 +44,20 @@ class Trace:
             self.add(f"{pre}Taxable {self.m(taxable)} is within the nil slab: tax ₹0.")
             assert total == 0
             return 0
-        for lo, hi, rate, t in slabs:
-            self.add(f"{pre}Slab {self.m(lo)}–{self.m(hi)}: {self.m(hi)} − {self.m(lo)} = {self.m(hi - lo)}; "
+        for n_, (lo, hi, rate, t) in enumerate(slabs):
+            src = "New-regime slabs (Finance Act 2025, unchanged for 2026-27): " if regime == "new" and n_ == 0 else ""
+            self.add(f"{pre}{src}Slab {self.m(lo)}–{self.m(hi)}: {self.m(hi)} − {self.m(lo)} = {self.m(hi - lo)}; "
                      f"× {int(rate * 100)}% = {self.m(t)}")
         slab_total = sum(p[3] for p in slabs)
         if len(slabs) > 1:
             self.add(f"{pre}Slab tax: " + " + ".join(self.m(p[3]) for p in slabs) + f" = {self.m(slab_total)}")
         if regime == "new" and taxable <= 1200000:
-            self.add(f"{pre}Taxable {self.m(taxable)} ≤ ₹12,00,000, so the s.156 rebate cancels the {self.m(slab_total)}: tax ₹0.")
+            self.add(f"{pre}Taxable {self.m(taxable)} ≤ ₹12,00,000, so the s.156 rebate (₹12 lakh limit since the Finance Act 2025) cancels the {self.m(slab_total)}: tax ₹0.")
             base = 0.0
         elif regime == "new" and parts["rebate"]:
             excess = taxable - 1200000
             self.add(f"{pre}Above ₹12L: {self.m(taxable)} − ₹12,00,000 = {self.m(excess)}. Slab tax {self.m(slab_total)} "
-                     f"is more than that, so marginal relief caps the tax at {self.m(excess)}.")
+                     f"is more than that, so marginal relief (Finance Act 2025) caps the tax at {self.m(excess)}.")
             base = excess
         elif regime == "old" and parts["rebate"]:
             base = slab_total - parts["rebate"]
@@ -101,8 +102,10 @@ class Trace:
         raw = per_year * years
         self.add(f"{label}: {self.m(per_year)} × {years} = {self.m(raw)}")
         amt = r(min(raw, 2000000))
-        if raw > 2000000:
-            self.add(f"{label}: capped at ₹20,00,000")
+        if raw > 2000000:     # the comparison is written out both ways: a model shown only "capped" misapplies the cap
+            self.add(f"{label}: {self.m(raw)} > ₹20,00,000, so capped at ₹20,00,000")
+        else:
+            self.add(f"{label}: {self.m(raw)} ≤ ₹20,00,000, so the cap doesn't apply")
         assert amt == expect, (wages, years, amt, expect)
         return amt
 
@@ -157,6 +160,88 @@ class Trace:
         assert y == expect, (x, y, expect)
         return y
 
+    # --- dates: a small model can't know a weekday or count across months in one jump, so each step is written out.
+    def weekday(self, d: date) -> int:
+        """Weekday from the first of the month (a fact to learn: 12 per year) plus days mod 7."""
+        first = d.replace(day=1)
+        wd1 = first.weekday()
+        if d.day == 1:
+            self.add(f"{_dd(d)} is a {_WD[wd1]}")
+            return wd1
+        k = d.day - 1
+        w, rem = divmod(k, 7)
+        res = (wd1 + rem) % 7
+        assert res == d.weekday()
+        later = f"{_dd(first)} is a {_WD[wd1]}; {_dd(d)} is {k} day{'s' if k != 1 else ''} later"
+        plus = f"{_WD[wd1]} + {rem} day{'s' if rem != 1 else ''} = {_WD[res]}"
+        if not w:                                   # under a week: add the days directly
+            self.add(f"{later}: {plus}")
+        elif not rem:                               # whole weeks: same weekday
+            self.add(f"{later}; {k} = {w} week{'s' if w != 1 else ''}, so also a {_WD[wd1]}")
+        else:
+            self.add(f"{later}; {k} = {w} week{'s' if w != 1 else ''} + {rem} day{'s' if rem != 1 else ''}; {plus}")
+        return res
+
+    def working_days_after(self, d: date, n: int, expect: date) -> date:
+        """Count n working days (Mon–Fri) after d, naming each day, skipping weekends."""
+        self.weekday(d)
+        x, k, parts = d, 0, []
+        while k < n:
+            x += timedelta(days=1)
+            if x.weekday() < 5:
+                k += 1
+                parts.append(f"{_WD[x.weekday()][:3]} {_dm(x)} = day {k}")
+            else:
+                parts.append(f"{_WD[x.weekday()][:3]} {_dm(x)} skipped")
+        assert x == expect, (d, n, x, expect)
+        self.add(f"{n} working days (Mon–Fri) after {_WD[d.weekday()][:3]} {_dm(d)}: " + ", ".join(parts)
+                 + f", so due by {_dd(x)}")
+        return x
+
+    def add_days(self, d: date, n: int, expect: date) -> date:
+        """d + n days: to the end of d's month, then into the following month(s)."""
+        to_end = _days_in_month(d) - d.day
+        if n <= to_end:
+            x = d + timedelta(days=n)
+            self.add(f"{_dd(d)} + {n} days: {d.day} + {n} = {x.day}, still in {_mon(d)} → {_dd(x)}")
+        else:
+            parts, left = [f"{_mon(d)} has {_days_in_month(d)} days: {_days_in_month(d)} − {d.day} = {to_end} days left "
+                           f"in {_mon(d)}"], n - to_end     # the subtraction is shown: models guessed it off by one
+            x = d.replace(day=_days_in_month(d))
+            while True:
+                nxt = x + timedelta(days=1)
+                dimn = _days_in_month(nxt)
+                if left <= dimn:
+                    x = nxt.replace(day=left)
+                    parts.append(f"{left} days into {_mon(nxt)} → {_dd(x)}")
+                    break
+                parts.append(f"all {dimn} days of {_mon(nxt)}")
+                left -= dimn
+                x = nxt.replace(day=dimn)
+            self.add(f"{_dd(d)} + {n} days: " + "; ".join(parts))
+        assert x == expect and (x - d).days == n, (d, n, x, expect)
+        return x
+
+    def days_between(self, a: date, b: date, label: str) -> int:
+        """b − a in days, month by month."""
+        n = (b - a).days
+        assert n > 0
+        if a.year == b.year and a.month == b.month:
+            self.add(f"{label}: {_dd(a)} to {_dd(b)} = {b.day} − {a.day} = {n} days")
+            return n
+        parts = [f"{_days_in_month(a) - a.day} days left in {_mon(a)} ({_days_in_month(a)} − {a.day})"]
+        terms = [_days_in_month(a) - a.day]
+        x = (a.replace(day=_days_in_month(a)) + timedelta(days=1))
+        while (x.year, x.month) != (b.year, b.month):
+            parts.append(f"{_days_in_month(x)} in {_mon(x)}")
+            terms.append(_days_in_month(x))
+            x = x.replace(day=_days_in_month(x)) + timedelta(days=1)
+        parts.append(f"{b.day} in {_mon(b)}")
+        terms.append(b.day)
+        assert sum(terms) == n, (a, b, terms, n)
+        self.add(f"{label}: {_dd(a)} to {_dd(b)}: " + " + ".join(parts) + f" = {' + '.join(map(str, terms))} = {n} days")
+        return n
+
     def months(self, label: str, ms: list) -> int:
         """Count months from a switch date by listing them: a small model miscounts spans like Apr–Sep."""
         self.add(f"{label}: {_span(ms)} = {_n_months(len(ms))} ({', '.join(ms)})")
@@ -176,7 +261,8 @@ class Trace:
                              ("Oct–Mar", [m for m in months if m in FY_MONTHS[6:]])):
                 if not hm:
                     continue
-                g = self.times(f"{pre}Tamil Nadu {name} gross", gross_m, len(hm), _n_months(len(hm)))
+                worked = name if len(hm) == 6 else f"{name} half-year, worked {_span(hm)}"   # label = months counted
+                g = self.times(f"{pre}Tamil Nadu {worked} gross", gross_m, len(hm), _n_months(len(hm)))
                 amt = pt_tamil_nadu_halfyear(g)
                 self.add(f"{pre}Tamil Nadu half-yearly PT on {self.m(g)} ({_tn_band(g)}): {self.m(amt)}")
                 parts.append(amt)
@@ -207,7 +293,8 @@ class Trace:
         expect = sum(epf_month(basic, m)["employee_pf"] for m in months)
         if basic >= 25000:   # above both ceilings: PF is the fixed ceiling amount every month
             self.add(f"{pre}Basic {self.m(basic)} is above both ceilings, so PF is 12% of the ceiling: ₹1,800 a month "
-                     "to Aug (₹15,000), ₹2,360 for Sep (prorated), ₹3,000 a month from Oct (₹25,000)")
+                     "to Aug (₹15,000), ₹2,360 for Sep (prorated), ₹3,000 a month from Oct (₹25,000, from 17 Sep 2026 "
+                     "under S.O. 5109(E))")
             parts = []
             for ms, pm in (([m for m in months if FY_MONTHS.index(m) < 5], 1800), ([m for m in months if m == "Sep"], 2360),
                            ([m for m in months if FY_MONTHS.index(m) > 5], 3000)):
@@ -227,7 +314,8 @@ class Trace:
                 continue
             cap = 15000 if kind == "old" else 25000
             wage = min(basic, cap)
-            self.add(f"{pre}PF wage {_span(ms)}: lower of basic {self.m(basic)} and the {self.m(cap)} ceiling = {self.m(wage)}")
+            src = " (from 17 Sep 2026, S.O. 5109(E))" if cap == 25000 else ""
+            self.add(f"{pre}PF wage {_span(ms)}: lower of basic {self.m(basic)} and the {self.m(cap)} ceiling{src} = {self.m(wage)}")
             pm = self.rounded(self.times(f"{pre}PF a month {_span(ms)}", wage, 0.12, "12%"), r(0.12 * wage))
             parts.append(self.times(f"{pre}PF {_span(ms)}", pm, len(ms), _n_months(len(ms))) if len(ms) > 1 else pm)
         tot = self.sum_(f"{pre}PF for the year", parts) if len(parts) > 1 else parts[0]
@@ -254,12 +342,32 @@ def _ymd(y: int, m: int, d: int = 0) -> str:
     return " ".join(parts) or "0 months"
 
 
+_WD = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def _dd(x: date) -> str:
+    return x.strftime("%d %b %Y")
+
+
+def _dm(x: date) -> str:
+    return x.strftime("%d %b")
+
+
+def _mon(x: date) -> str:
+    return x.strftime("%b")
+
+
+def _days_in_month(x: date) -> int:
+    return ((x.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)).day
+
+
 def _d(x: date) -> str:
     return f"{x.day} {x.strftime('%b %Y')}"
 
 
 def std_line(t: Trace, gross: float, regime: str = "new") -> float:
-    return t.minus(f"Less standard deduction ({regime} regime)", gross, STD_DED[regime])
+    src = ", ₹75,000 since the Finance Act 2024" if regime == "new" else ""
+    return t.minus(f"Less standard deduction ({regime} regime{src})", gross, STD_DED[regime])
 
 
 def _span(ms: list) -> str:

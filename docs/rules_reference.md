@@ -302,6 +302,26 @@ Everything else is confirmed, sometimes with extra detail, as set out below.
   - Source: [Rule 279](https://wm.incometaxindia.gov.in/w/rule-279-1).
   - The new regime denies the HRA exemption via s.202(2)(a)(i) (Schedule III Sl. No. 11).
 
+**30. Filing the return (added 18 Dec 2026)**
+
+- **Who must file:** s.263(1). A return is compulsory when total income exceeds the maximum amount not chargeable to tax: **₹4,00,000 in the new regime**, ₹2,50,000 in the old regime for a resident under 60. The test is on income, not on tax payable, so **someone with ₹6 lakh of income must file even though the s.156 rebate brings their tax to nil**. Other conditions (large deposits, foreign travel, high electricity bills) can also make filing compulsory; point the user to the e-filing portal for those rather than stating thresholds.
+- **Due date for salaried people:** for individuals not liable to audit (salary-only filers), **31 July** after the end of the tax year, so **31 July 2027 for Tax Year 2026-27**. (The 31 August date applies to non-audit *business* cases, not salaried people.)
+- **Belated return:** s.263(4), within 9 months from the end of the tax year (31 December 2027 for TY 2026-27) or before assessment, whichever is earlier.
+- **Revised return:** s.263(5), within 12 months from the end of the tax year (31 March 2028 for TY 2026-27) or before assessment, whichever is earlier.
+- Late filing attracts a fee under s.428; don't state the amount.
+- Sources: [e-filing FAQ on the Income-tax Act 2025](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/%20income%20tax%20returns-faq) (s.263, belated and revised limits); the 31 July date for individuals filing ITR-1/ITR-2 and the ₹4,00,000 new-regime threshold are from secondary summaries of s.263 ([Business Standard](https://www.business-standard.com/finance/personal-finance/i-t-bill-2025-deductions-under-80c-moves-to-section-123-see-changes-125021700699_1.html), [eztax](https://eztax.in/income-tax-act-2025/section-263)).
+
+**31. Standard deduction vs exemptions vs deductions (concept)**
+
+- **Standard deduction** (s.202(1) new, old-regime equivalent): a flat amount off salary income with no proof needed, **once a year** however many employers: ₹75,000 in the new regime, ₹50,000 in the old.
+- **Exemptions** reduce the salary itself before it is counted, e.g. HRA (Rule 279) and leave travel. HRA is **old regime only**.
+- **Deductions** come off gross total income after all heads are added: the investment deduction **s.123 (earlier 80C), up to ₹1,50,000, old regime only** (Schedule XV: PF, PPF, life insurance, ELSS and similar); health insurance s.126 (earlier 80D), old regime only. The **employer's NPS contribution** (s.124) is the main deduction still allowed in the new regime.
+- Source: [ITA 2025 as amended](https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf); s.123 limit and old-regime-only status also in [Business Standard](https://www.business-standard.com/finance/personal-finance/i-t-bill-2025-deductions-under-80c-moves-to-section-123-see-changes-125021700699_1.html).
+
+**32. Scope of the two-working-day rule**
+
+- Code on Wages s.17(2) (two working days after resignation, removal, dismissal or retrenchment) covers **final wages only**. Gratuity has its own 30-day deadline (item 10); a PF withdrawal or transfer follows EPFO processing, not the wage rule. Never apply the two-day rule to PF, gratuity or a refund.
+
 ## What remains unverified
 
 - **Maharashtra PT** and the **pre-October West Bengal** slabs: secondary sources only.

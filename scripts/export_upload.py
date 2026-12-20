@@ -38,10 +38,13 @@ def main():
     seen, out, drops = set(), [], {"leak": 0, "exact dup": 0, "shape": 0}
     for r in rows:
         p, c = r["prompt"].strip(), r["completion"].strip()
-        general = r.get("meta", {}).get("family", "").startswith("general_")   # prose answers: no Working by design
-        shape_ok = (c.startswith("**") and "**Working**" not in c) if general else \
+        fam = r.get("meta", {}).get("family", "")
+        general = fam.startswith("general_")   # prose answers: no Working by design
+        domain = fam.startswith("domain_")     # rewritten Adaption domain rows: free-form answers, no house footer
+        shape_ok = (bool(c) and "**Working**" not in c) if domain else \
+            (c.startswith("**") and "**Working**" not in c) if general else \
             (c.startswith("**Working**") and "\n**Answer**\n" in c)
-        if not (shape_ok and c.splitlines()[-1].startswith("_Based on")):
+        if not (shape_ok and (domain or c.splitlines()[-1].startswith("_Based on"))):
             drops["shape"] += 1; continue
         if p in seen:
             drops["exact dup"] += 1; continue

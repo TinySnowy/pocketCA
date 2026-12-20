@@ -79,6 +79,27 @@ TOPICS2 = [
     "taxable vs exempt parts of salary", "perquisites in plain words", "standard deduction vs exemptions vs deductions",
     "what TDS on salary is and how it is spread", "gratuity vs leave encashment vs bonus: differences", "full and final settlement in plain words",
 ]
+# Round 3 (gen3): new ground, so the model learns plain-prose answers across what employees actually ask.
+TOPICS3 = [
+    "salary credited late or in parts", "appraisal, increment letter and salary revision arrears", "variable pay or performance bonus payout timing",
+    "maternity benefit and leave", "paternity and other family leave", "leave types: casual, sick, earned, and what lapses",
+    "leave carry-forward and encashment while in service", "working on a holiday or weekly off: pay or comp-off", "overtime pay rules",
+    "shift, night-shift and on-call allowances", "work-from-home allowance and home internet reimbursement", "leave travel allowance (old regime)",
+    "meal cards, food coupons and gifts from the employer", "group health insurance from the employer", "PF and gratuity nominations",
+    "EPF interest and when it becomes taxable", "EPS pension: eligibility, scheme certificate, age 58", "PF advance or partial withdrawal while employed",
+    "ESI eligibility, contributions and benefits", "Form 11 and PF declarations at joining", "NPS for employees: tier 1 vs tier 2, employer contribution",
+    "interns, stipends and tax", "apprentices and trainees: pay and benefits", "contract staff vs company payroll: whose rules apply",
+    "gig and platform workers under the Social Security Code", "minimum wages and the floor wage", "equal pay for equal work",
+    "resignation: acceptance, withdrawal and last working day", "absconding or not serving notice: what the employer can do",
+    "termination for misconduct: notice and dues", "suspension and subsistence allowance", "transfer to another city or office",
+    "salary advance or employer loan (interest-free loan perquisite)", "home loan interest and house rent with salary income",
+    "moving abroad mid-year: residency and salary tax at a high level", "working for a foreign employer from India",
+    "ESOP and RSU basics: grant, vesting, exercise", "employer-provided car or driver for personal use",
+    "income tax notice or demand for a salaried person: first steps", "rectifying a mistake in Form 130 issued by the employer",
+    "TDS deducted but not deposited by the employer", "salary of a deceased employee: dues, nominee and family",
+    "PF account issues: wrong name, date of birth, multiple UANs", "health insurance premium for parents and preventive check-up",
+    "donations and other deductions under the old regime", "senior citizen parents as dependants: what can be claimed",
+]
 KINDS = {
     "concept": "a plain 'what is / how does it work' question with no numbers",
     "advice": "a 'should I / what do I do' question about their own situation, with at most one or two numbers that "
@@ -127,11 +148,20 @@ How to answer:
     only on the 240/190-day reading, never "likely yes".
   - Say "labour authority" (not "controlling authority"); the OSH Code is the OSH Code 2020.
   - Don't name a section or form number the reference doesn't give.
+  - Filing: a return is compulsory when income exceeds ₹4,00,000 (new regime) even if the rebate makes the tax nil;
+    the due date for salaried people is 31 July after the tax year (31 July 2027 for TY 2026-27), not 31 August.
+  - The two-working-day rule is for final wages only; never apply it to PF, gratuity or refunds.
+  - The investment deduction s.123 (earlier 80C) is ₹1,50,000 and old regime only; HRA exemption is old regime only.
 - If the question is outside what the reference covers, give the general position briefly and say what to check;
   don't invent specifics.
+- For an advice, process/timing or employment-rights question, include one short ready-to-use template the user can
+  send (an email or message to HR, payroll, the employer or the CA, or a script for a conversation), 3–8 lines, in a
+  quoted block (each line starting with "> "), with [brackets] for details the user fills in. Skip it for pure concept
+  questions.
 - End with **What to do next** (1–3 concrete actions), then this exact last line:
 {scope}
-- 80–250 words; never more than 350. Indian English and Indian number format. Answer a Hinglish question in simple English (a little
+- Length follows the question: a simple concept question can be 150–250 words; advice, process and rights questions
+  usually need 300–450 words. Never more than 520. Indian English and Indian number format. Answer a Hinglish question in simple English (a little
   Hinglish is fine). Never mention "the reference" in your answer.
 
 # RULES REFERENCE
@@ -212,7 +242,7 @@ def cmd_questions(a, key):
     per = 6
     jobs = []
     kinds = list(KINDS)
-    topics = TOPICS2 if a.topics == 2 else TOPICS
+    topics = {1: TOPICS, 2: TOPICS2, 3: TOPICS3}[a.topics]
     for t_i, topic in enumerate(topics):
         for b in range(-(-a.n // (len(topics) * per))):      # ceil: a few spare questions; answers --limit trims
             kind = kinds[(t_i + b) % len(kinds)]
@@ -309,10 +339,10 @@ def validate(q: str, ans: str, ref_amounts: set) -> str | None:
             hits = [l for l in hits if not re.search(r"Sebastian|ruling|decided|held", l)]
         if hits:
             return f"old rule: {name}"
-    if "**What to do next**" not in ans:
+    if not re.search(r"\*\*What to do next:?\*\*", ans):
         return "no next steps"
     nw = len(ans.split())
-    if not 60 <= nw <= 420:
+    if not 60 <= nw <= 560:
         return f"length {nw}"
     nosec = lambda t: re.sub(r"\b(s|section|sec|rule|para|table sl\. no)\.?\s?\d+[A-Z]*(\(\w+\))*([–-]\d+)?|"
                              r"\b(earlier|pehle) (s\.|section |form )?\d+[A-Z]*|\bform \d+\w*|\b(234|80|10)[A-Z]{1,3}\b",
@@ -382,7 +412,7 @@ def main():
     ap.add_argument("step", choices=["questions", "answers", "validate", "review"])
     ap.add_argument("--run", required=True)
     ap.add_argument("--n", type=int, default=600)
-    ap.add_argument("--topics", type=int, default=1, help="1: round-1 topics, 2: round-2 targeted topics")
+    ap.add_argument("--topics", type=int, default=1, help="1: round-1 topics, 2: round-2 targeted topics, 3: round-3 new ground")
     ap.add_argument("--budget", type=float, default=0.5)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--think", type=int, default=2000)

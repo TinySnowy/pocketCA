@@ -199,9 +199,12 @@ def gratuity_case(rng: random.Random) -> Row:
                          "email" if tpl == "email" else "casual")
     t = Trace(a)
     n_t = t.service(y, m, d, doj if use_dates else None, lwd if use_dates else None, min_years=1 if fixed else 5,
-                    rule="fixed-term, Rule 33" if fixed else "permanent, s.53(1)", fixed_term=fixed)
+                    rule=("fixed-term, Rule 33 of the 2026 Central Rules" if fixed else
+                          "permanent, Code on Social Security s.53(1), in force since 21 Nov 2025"), fixed_term=fixed)
     assert n_t == (n if eligible else 0), (n_t, n, eligible)
     if total:
+        t.add("Labour Code wage rule (Code on Wages, in force since 21 Nov 2025): allowances above 50% of total pay "
+              "are added back to wages")
         excl = t.minus("Allowances: total pay − basic", total, basic)
         lim = t.times("50% of total pay", total, 0.5, "50%")
         if cw["add_back"]:
@@ -209,12 +212,27 @@ def gratuity_case(rng: random.Random) -> Row:
             t.rounded(t.sum_("Gratuity wages: basic + add-back", [basic, ab]), wages)
         else:
             t.add(f"Allowances {t.m(excl)} ≤ {t.m(lim)}: no add-back, so gratuity wages = basic {t.m(basic)}")
+    # the s.54 240-day (190 in a 5-day week) test written out per case, mirroring gratuity_flags, so the model learns
+    # when the deemed figure applies instead of offering it at every 4-year service
+    fifth = f"Fifth year: {_ymd(0, m, d)} worked"
     if eligible:
         t.gratuity(wages, n, amt)
     elif deemed:
-        t.add("s.54 240-day reading (190 days in a 5-day week) could deem the fifth year complete; if it does:")
+        if "GRATUITY_240_DAY_LIKELY" in gflags:
+            t.add(f"{fifth}; from about 4 years 9 months the s.54 240-day reading (190 in a 5-day week) is likely to "
+                  "deem the fifth year complete (contested); if it does:")
+        elif "GRATUITY_190_DAY_ASK_WEEK" in gflags:
+            t.add(f"{fifth}; whether that reaches 190 days depends on a 5- or 6-day week, which isn't given; "
+                  "if the s.54 reading deems the fifth year complete:")
+        else:
+            t.add(f"{fifth} in a {week}-day week; counting paid weekly offs, the s.54 reading could arguably reach "
+                  f"{190 if week and week <= 5 else 240} days (untested); if it deems the fifth year complete:")
         t.gratuity(wages, 5, deemed, "If deemed 5 years")
     else:
+        if not fixed and y == 4:
+            t.add(f"{fifth}" + (f" in a {week}-day week, short of the 240 days the s.54 reading needs" if week
+                                else "; the s.54 240-day reading is only arguable from 4 years 7 months")
+                  + ", so it doesn't apply")
         t.add("So gratuity is ₹0.")
     return Row(calc=t.lines, family=f"gratuity_{kind}", scope="exit", prompt=prompt, answer=a, facts=facts,
                values={"gratuity": amt, "counted_years": n if eligible else 0}, flags=flags,

@@ -20,15 +20,19 @@ size_categories:
 
 Training data for [pocketCA-4B](https://huggingface.co/TinySnowy/pocketCA-4B); code to rebuild it: [github.com/TinySnowy/pocketCA](https://github.com/TinySnowy/pocketCA). Prompt and completion pairs for fine-tuning a small model on Indian salaried payroll: job switches and TDS across two employers, full and final settlement on exit, asking for missing facts instead of guessing, and general payroll, tax and employment questions. Tax Year 2026-27, under the Income-tax Act 2025 and the four Labour Codes.
 
+**Videos:** [Quick solution walkthrough](https://youtu.be/1_G7MMd2UUc) · [Live demo of the chat](https://youtu.be/RjR39Ke4Lfk)
+
 **Every number in the calculation rows comes from a tested rules engine**, not from an LLM. LLMs were used only for wording (prompt styles and answer prose), and a validator rejected any rewrite that changed a number or fact. All identities, employers and amounts are synthetic. Not tax or legal advice.
 
 ## Files
 
 | File | Rows | What it is |
 |---|---|---|
-| `train_calc.jsonl` | 4,905 | Calculation rows the released model was trained on (v11xfs): 28 families, citations softened |
-| `train_general.jsonl` | 883 | Plain-prose answers to general payroll, tax and employment questions, used by the balanced variants |
+| `train_calc.jsonl` | 4,905 | Calculation rows the released model (AutoScientist run `97d9b35b`) was trained on: 28 families, citations softened, decisions written out in the working, source notes on recent rules |
+| `train_general.jsonl` | 883 | Plain-prose answers to general payroll, tax and employment questions, used in the task vs general-ability experiments; not in the released model |
 | `ablation_fixes2.jsonl` | 283 | A further fix batch (leave encashment, clawback, EPF near ₹50,000) tested in an ablation and not used in the release |
+| `eval/heldout_550.jsonl` | 550 | The held-out evaluation questions (separate seed, never trained on) with the engine's correct answers in `meta`; published after training. SHA-256 `9463cbbe…0e9e` |
+| `eval/answers_*.jsonl` | 550 each | Base Qwen3.5-4B's and pocketCA-4B's answers to them (greedy, thinking off), re-scorable with the code repo's `score_eval.py` and `check_numbers.py` |
 | `review_flags.json` | — | Every general row the LLM review flagged and dropped, with the reason |
 | `visualize/` | 8 charts | Adaption Visualize charts of an earlier training version (v11), used to find coverage gaps; see "How it was built", step 5 |
 
@@ -42,7 +46,7 @@ Job switch and TDS 2,243 · exit and F&F 2,083 · ask, don't guess 580.
 - *Exit:* gratuity (eligibility boundary, round-up, fixed-term, 50% add-back, long service and cap), F&F statement, deduction cap, retrenchment, notice recovery, statutory bonus, EPF withdrawal TDS, F&F timelines, joining-bonus clawback.
 - *Ask:* regime missing, previous TDS missing, previous salary missing, contract type missing, leave policy missing.
 
-About 22% of prompts are Hinglish; the rest mix WhatsApp shorthand, emails to HR, pasted payslip or Form 16/130 text, and plain questions.
+About one in five prompts is Hinglish; the rest mix WhatsApp shorthand, emails to HR, pasted payslip or Form 16/130 text, and plain questions.
 
 ## How it was built
 
@@ -54,9 +58,10 @@ About 22% of prompts are Hinglish; the rest mix WhatsApp shorthand, emails to HR
    - 298 gap rows: low-salary PT, F&F questions asked before anything is late, refunds. Each gap was checked against the row metadata first; Visualize flagged two of them, and its refund chart was wrong (30% shown, 7% actual).
    - 576 fix rows: gratuity add-back, EPF withdrawal TDS, PT across states, where an early model failed on held-out data.
    - A further 283 (`ablation_fixes2.jsonl`) did not improve the task win rate and are not in the release data.
-6. **Softened citations.** 2025-Act section and form numbers were replaced with plain descriptions ("your TDS certificate", "the rebate up to ₹12 lakh"), because the AutoScientist judge treats them as invented. This is a deterministic text change; zero amounts changed (checked row by row).
-7. **General rows.** 1,600+ questions written by DeepSeek across 89 topics and five kinds (concept, advice, underspecified, employment law, process and timing), deduplicated against every evaluation prompt, then answered with the rules reference. Each answer passed an automated validator (no calculation, no ₹ figure outside the question or reference, no old rules, structure) and a separate DeepSeek review against the reference. **Only rows the review passed with no issue were kept**: 983 of 1,712 answered. 883 are released; 100 were held out as evaluation questions.
-8. **Leak checks.** Exact and MinHash (≥ 0.85) deduplication against two held-out sets (646 and 595 rows, separate seeds) and the 33 test cases before every upload.
+6. **Trace fixes and source notes.** Where evaluation showed a family failing because its working skipped a decision (EPF withdrawal's three tests, the gratuity cap comparison, the fifth-year 240-day test, weekdays and working days in F&F deadlines), the working was regenerated from each row's stored seed: the replay first reproduced every stored working character for character, and facts and engine values were asserted equal after the change. Lines whose rule changed in 2025–26 carry a short source note ("Finance Act 2025", "in force since 21 Nov 2025"). Calculation accuracy rose from 92% to 96%.
+7. **Softened citations.** 2025-Act section and form numbers were replaced with plain descriptions ("your TDS certificate", "the rebate up to ₹12 lakh"), because the AutoScientist judge treats them as invented. This is a deterministic text change; zero amounts changed (checked row by row).
+8. **General rows.** 1,600+ questions written by DeepSeek across 89 topics and five kinds (concept, advice, underspecified, employment law, process and timing), deduplicated against every evaluation prompt, then answered with the rules reference. Each answer passed an automated validator (no calculation, no ₹ figure outside the question or reference, no old rules, structure) and a separate DeepSeek review against the reference. **Only rows the review passed with no issue were kept**: 983 of 1,712 answered. 883 are released; 100 were held out as evaluation questions.
+9. **Leak checks.** Exact and MinHash (≥ 0.85) deduplication against two held-out sets (646 and 595 rows, separate seeds) and the 33 test cases before every upload.
 
 ## Adaptive Data, inspected
 

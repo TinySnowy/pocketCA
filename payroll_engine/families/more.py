@@ -112,11 +112,19 @@ def epf_withdrawal(rng: random.Random) -> Row:
                     "automatically, otherwise apply online on the EPFO portal (Form 13)."]
     if years < 5 and not pan:
         a.next_steps.append("Link your PAN before withdrawing: without it TDS is 20% instead of 10%.")
-    t = Trace(a)
-    if tds:
-        t.rounded(t.times("TDS", bal, 0.10 if pan else 0.20, "10%" if pan else "20%"), tds)
+    t = Trace(a)     # the three tests, each on its own line: a model shown only "TDS: x × 10%" guesses the branch
+    yrs = f"{years} year{'s' if years != 1 else ''}"
+    if years >= 5:
+        t.add(f"Service: {yrs} ≥ 5 years, so the withdrawal is tax-free and no TDS applies")
     else:
-        t.add(f"No TDS: {'5+ years of service' if years >= 5 else 'balance under ₹50,000'}.")
+        t.add(f"Service: {yrs} < 5 years, so the withdrawal is taxable and TDS can apply")
+        if bal < 50000:
+            t.add(f"Balance: {t.m(bal)} < ₹50,000, so no TDS is deducted")
+        else:
+            t.add(f"Balance: {t.m(bal)} ≥ ₹50,000, so TDS applies")
+            t.add("PAN linked to UAN: " + ("yes, so the rate is 10%" if pan else "no, so the rate is 20%"))
+            t.rounded(t.times("TDS", bal, 0.10 if pan else 0.20, "10%" if pan else "20%"), tds)
+    assert (tds > 0) == (years < 5 and bal >= 50000), (years, bal, tds)
     facts = {"balance": bal, "years": years}
     prompt = compose(rng, ["", "PF question.", "Leaving my job."],
                      [f"{years} years of service", f"EPF balance {amount(bal, rng)}",
@@ -381,11 +389,15 @@ def fnf_timelines(rng: random.Random, mode: str = "late") -> Row:
     if late <= 0:
         a.next_steps = [f"Note the dates: if final wages haven't arrived by {f(d['wages_due'])}, write to HR citing Code on "
                         "Wages s.17(2).", "Ask HR now for the F&F breakup and the payment date in writing."]
-    t = Trace(a)
-    t.add(f"LWD {f(lwd)} + 2 working days (Mon–Fri) = {f(d['wages_due'])}")
-    t.add(f"LWD + 30 days = {f(d['gratuity_due'])}")
+    t = Trace(a)     # weekday, each working day, and month-by-month day counts written out (CLAUDE.md §6)
+    cal = ", ".join(f"{date(lwd.year, m, 1).strftime('%b')} {date(lwd.year, m, 1).strftime('%a')}" for m in range(1, 13))
+    t.add(f"{lwd.year} months start on: {cal}")     # the anchor is written out, not recalled (models misremembered it)
+    t.add(f"Final wages: 2 working days after the last working day ({f(lwd)}; Code on Wages s.17(2), in force since 21 Nov 2025)")
+    t.working_days_after(lwd, 2, d["wages_due"])
+    t.add(f"Gratuity: 30 days after the last working day")
+    t.add_days(lwd, 30, d["gratuity_due"])
     if late > 0:
-        t.add(f"Today {f(today)} − {f(d['wages_due'])} = {late} days late")
+        t.days_between(d["wages_due"], today, "Wages late by")
     else:
         t.add(f"Today {f(today)} is before {f(d['wages_due'])}: wages not yet due")
     if mode != "late":
